@@ -5,6 +5,8 @@ use pkg_config;
 
 
 fn main() {
+    println!("cargo::rerun-if-changed=src/wrapper.h");
+
     let ply_splash_core = pkg_config::probe_library("ply-splash-core")
         .expect("failed to find ply_splash_core using pkg-config");
     let bindings = bindgen::Builder::default()

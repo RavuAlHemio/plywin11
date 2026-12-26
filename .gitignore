@@ -1,1 +1,8 @@
 /target
+
+# Arch staging area
+pkg/
+
+# Arch packages
+*.pkg.tar
+*.pkg.tar.*

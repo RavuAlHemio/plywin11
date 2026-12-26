@@ -1,6 +1,6 @@
-use std::ffi::{c_char, c_int};
+use std::ffi::{CStr, c_char, c_int};
 
-use crate::PlymouthPlugin;
+use crate::{Buffer, EventLoop, PixelDisplay, PlymouthPlugin, Trigger};
 use crate::ply_c::{
     ply_boot_splash_mode_t, ply_boot_splash_plugin_interface_t, ply_boot_splash_plugin_t,
     ply_buffer_t, ply_event_loop_t, ply_key_file_t, ply_pixel_display_t, ply_trigger_t,
@@ -47,62 +47,101 @@ extern "C" fn destroy_plugin(plugin_ptr: *mut ply_boot_splash_plugin_t) {
     drop(reboxed);
 }
 
-extern "C" fn add_pixel_display(plugin_ptr: *mut ply_boot_splash_plugin_t, display: *mut ply_pixel_display_t) {
+extern "C" fn add_pixel_display(plugin_ptr: *mut ply_boot_splash_plugin_t, display_ptr: *mut ply_pixel_display_t) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let display = PixelDisplay::new(display_ptr);
+    plugin.add_display(display)
 }
 
-extern "C" fn remove_pixel_display(plugin_ptr: *mut ply_boot_splash_plugin_t, display: *mut ply_pixel_display_t) {
+extern "C" fn remove_pixel_display(plugin_ptr: *mut ply_boot_splash_plugin_t, display_ptr: *mut ply_pixel_display_t) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let display = PixelDisplay::new(display_ptr);
+    plugin.remove_display(display)
 }
 
-extern "C" fn show_splash_screen(plugin_ptr: *mut ply_boot_splash_plugin_t, event_loop: *mut ply_event_loop_t, boot_buffer: *mut ply_buffer_t, mode: ply_boot_splash_mode_t) -> bool {
+extern "C" fn show_splash_screen(plugin_ptr: *mut ply_boot_splash_plugin_t, event_loop_ptr: *mut ply_event_loop_t, boot_buffer_ptr: *mut ply_buffer_t, mode: ply_boot_splash_mode_t) -> bool {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
-    todo!();
+    let event_loop = EventLoop::new(event_loop_ptr);
+    let boot_buffer = Buffer::new(boot_buffer_ptr);
+    plugin.show_splash_screen(event_loop, boot_buffer, mode)
 }
 
-extern "C" fn update_status(plugin_ptr: *mut ply_boot_splash_plugin_t, status: *const c_char) {
+extern "C" fn update_status(plugin_ptr: *mut ply_boot_splash_plugin_t, status_ptr: *const c_char) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let status_cstr = unsafe { CStr::from_ptr(status_ptr) };
+    let status = std::str::from_utf8(status_cstr.to_bytes()).unwrap();
+    plugin.update_status(status)
 }
 
 extern "C" fn on_boot_output(plugin_ptr: *mut ply_boot_splash_plugin_t, output: *const c_char, size: usize) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let output_bs = unsafe {
+        std::slice::from_raw_parts(
+            output as *const u8,
+            size,
+        )
+    };
+    let output = std::str::from_utf8(output_bs).unwrap();
+    plugin.on_boot_output(output)
 }
 
 extern "C" fn on_boot_progress(plugin_ptr: *mut ply_boot_splash_plugin_t, duration: f64, fraction_done: f64) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    plugin.on_boot_progress(duration, fraction_done)
 }
 
 extern "C" fn on_root_mounted(plugin_ptr: *mut ply_boot_splash_plugin_t) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    plugin.on_root_mounted()
 }
 
-extern "C" fn hide_splash_screen(plugin_ptr: *mut ply_boot_splash_plugin_t, event_loop: *mut ply_event_loop_t) {
+extern "C" fn hide_splash_screen(plugin_ptr: *mut ply_boot_splash_plugin_t, event_loop_ptr: *mut ply_event_loop_t) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let event_loop = EventLoop::new(event_loop_ptr);
+    plugin.hide_splash_screen(event_loop)
 }
 
-extern "C" fn become_idle(plugin_ptr: *mut ply_boot_splash_plugin_t, idle_trigger: *mut ply_trigger_t) {
+extern "C" fn become_idle(plugin_ptr: *mut ply_boot_splash_plugin_t, idle_trigger_ptr: *mut ply_trigger_t) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let idle_trigger = Trigger::new(idle_trigger_ptr);
+    plugin.become_idle(idle_trigger)
 }
 
 extern "C" fn display_normal(plugin_ptr: *mut ply_boot_splash_plugin_t) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    plugin.display_normal()
 }
 
-extern "C" fn display_password(plugin_ptr: *mut ply_boot_splash_plugin_t, prompt: *const c_char, bullets: c_int) {
+extern "C" fn display_password(plugin_ptr: *mut ply_boot_splash_plugin_t, prompt_ptr: *const c_char, bullets: c_int) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let prompt_cstr = unsafe { CStr::from_ptr(prompt_ptr) };
+    let prompt = std::str::from_utf8(prompt_cstr.to_bytes()).unwrap();
+    plugin.display_password(prompt, bullets)
 }
 
-extern "C" fn display_question(plugin_ptr: *mut ply_boot_splash_plugin_t, prompt: *const c_char, entry_text: *const c_char) {
+extern "C" fn display_question(plugin_ptr: *mut ply_boot_splash_plugin_t, prompt_ptr: *const c_char, entry_text_ptr: *const c_char) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let prompt_cstr = unsafe { CStr::from_ptr(prompt_ptr) };
+    let prompt = std::str::from_utf8(prompt_cstr.to_bytes()).unwrap();
+    let entry_text_cstr = unsafe { CStr::from_ptr(entry_text_ptr) };
+    let entry_text = std::str::from_utf8(entry_text_cstr.to_bytes()).unwrap();
+    plugin.display_question(prompt, entry_text)
 }
 
-extern "C" fn display_message(plugin_ptr: *mut ply_boot_splash_plugin_t, message: *const c_char) {
+extern "C" fn display_message(plugin_ptr: *mut ply_boot_splash_plugin_t, message_ptr: *const c_char) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
+    let message_cstr = unsafe { CStr::from_ptr(message_ptr) };
+    let message = std::str::from_utf8(message_cstr.to_bytes()).unwrap();
+    plugin.display_message(message)
 }
 
-extern "C" fn validate_input(plugin_ptr: *mut ply_boot_splash_plugin_t, entry_text: *const c_char, add_text: *const c_char) -> bool {
+extern "C" fn validate_input(plugin_ptr: *mut ply_boot_splash_plugin_t, entry_text_ptr: *const c_char, add_text_ptr: *const c_char) -> bool {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
-    todo!();
+    let entry_text_cstr = unsafe { CStr::from_ptr(entry_text_ptr) };
+    let entry_text = std::str::from_utf8(entry_text_cstr.to_bytes()).unwrap();
+    let add_text_cstr = unsafe { CStr::from_ptr(add_text_ptr) };
+    let add_text = std::str::from_utf8(add_text_cstr.to_bytes()).unwrap();
+    plugin.validate_input(entry_text, add_text)
 }
 
 

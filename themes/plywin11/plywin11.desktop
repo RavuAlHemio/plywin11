@@ -1,0 +1,6 @@
+[Plymouth Theme]
+Name=PlyWin11
+Description=Self-contained Windows 11-inspired theme
+ModuleName=plywin11
+
+[plywin11]
