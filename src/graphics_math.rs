@@ -1,0 +1,86 @@
+use ordered_float::{NotNan, OrderedFloat};
+
+
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub(crate) struct RgbaF64 {
+    pub red: NotNan<f64>,
+    pub green: NotNan<f64>,
+    pub blue: NotNan<f64>,
+    pub alpha: NotNan<f64>,
+}
+impl RgbaF64 {
+    pub fn from_u8(red: u8, green: u8, blue: u8, alpha: u8) -> Self {
+        Self {
+            red: NotNan::new((red as f64) / 256.0).unwrap(),
+            green: NotNan::new((green as f64) / 256.0).unwrap(),
+            blue: NotNan::new((blue as f64) / 256.0).unwrap(),
+            alpha: NotNan::new((alpha as f64) / 256.0).unwrap(),
+        }
+    }
+}
+
+
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub(crate) struct LinearGradient {
+    // starter values
+    image_width: u32,
+    image_height: u32,
+    angle_deg: OrderedFloat<f64>,
+    start: RgbaF64,
+    end: RgbaF64,
+
+    // helper values derived from values above
+    angle_sin: OrderedFloat<f64>,
+    angle_cos: OrderedFloat<f64>,
+    diagonal_length: OrderedFloat<f64>,
+}
+impl LinearGradient {
+    pub fn new(
+        image_width: u32,
+        image_height: u32,
+        angle_deg: OrderedFloat<f64>,
+        start: RgbaF64,
+        end: RgbaF64,
+    ) -> Self {
+        let angle_rad = angle_deg.to_radians();
+        let angle_sin = OrderedFloat(angle_rad.sin());
+        let angle_cos = OrderedFloat(angle_rad.cos());
+        let diagonal_length = OrderedFloat((f64::from(image_width) * f64::from(image_height)).sqrt());
+
+        Self {
+            image_width,
+            image_height,
+            angle_deg,
+            start,
+            end,
+
+            angle_sin,
+            angle_cos,
+            diagonal_length,
+        }
+    }
+
+    pub fn pixel_value(&self, x: u32, y: u32) -> RgbaF64 {
+        let distance = self.angle_cos * f64::from(x) + self.angle_sin * f64::from(y);
+        let distance01 = distance / self.diagonal_length;
+
+        let new_red = self.start.red + (*distance01) * (*(self.end.red - self.start.red));
+        let new_green = self.start.green + (*distance01) * (*(self.end.green - self.start.green));
+        let new_blue = self.start.blue + (*distance01) * (*(self.end.blue - self.start.blue));
+        let new_alpha = self.start.alpha + (*distance01) * (*(self.end.alpha - self.start.alpha));
+
+        let zero = NotNan::new(0.0).unwrap();
+        RgbaF64 {
+            red: NotNan::new(new_red).unwrap_or(zero),
+            green: NotNan::new(new_green).unwrap_or(zero),
+            blue: NotNan::new(new_blue).unwrap_or(zero),
+            alpha: NotNan::new(new_alpha).unwrap_or(zero),
+        }
+    }
+}
+
+pub const fn f64_01_to_u8(color_f64_01: f64) -> u8 {
+    (color_f64_01 * 256.0)
+        .clamp(0.0, 255.0)
+        as u8
+}

@@ -1,6 +1,6 @@
 use std::ffi::{CStr, c_char, c_int};
 
-use crate::{Buffer, EventLoop, PixelDisplay, PlymouthPlugin, Trigger};
+use crate::{Buffer, EventLoop, PixelDisplay, PlymouthPlugin, Trigger, trace};
 use crate::ply_c::{
     ply_boot_splash_mode_t, ply_boot_splash_plugin_interface_t, ply_boot_splash_plugin_t,
     ply_buffer_t, ply_event_loop_t, ply_key_file_t, ply_pixel_display_t, ply_trigger_t,
@@ -35,6 +35,8 @@ static PLUGIN_INTERFACE: ply_boot_splash_plugin_interface_t = ply_boot_splash_pl
 
 
 extern "C" fn create_plugin(_key_file: *mut ply_key_file_t) -> *mut ply_boot_splash_plugin_t {
+    trace!("create_plugin");
+
     let plugin = PlymouthPlugin::new();
     let boxed = Box::new(plugin);
     let box_ptr = Box::into_raw(boxed);
@@ -42,6 +44,8 @@ extern "C" fn create_plugin(_key_file: *mut ply_key_file_t) -> *mut ply_boot_spl
 }
 
 extern "C" fn destroy_plugin(plugin_ptr: *mut ply_boot_splash_plugin_t) {
+    trace!("destroy_plugin");
+
     // re-box our pointer and have Rust clean it up
     let reboxed = unsafe { Box::from_raw(plugin_ptr as *mut PlymouthPlugin) };
     drop(reboxed);

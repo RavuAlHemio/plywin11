@@ -1,0 +1,10 @@
+angle:
+    100° counter-clockwise from horizontal
+    = 80° clockwise from horizontal
+top-left: #1392de
+bottom-right: #0077d3
+
+boot screen default size: 1280x800
+dimensions:
+    whole logo width and height: 113
+    single square spacing horz and vert: 3
