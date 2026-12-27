@@ -65,6 +65,26 @@ impl Pixmap {
     pub fn width(&self) -> usize { self.width }
     pub fn height(&self) -> usize { self.pixels.len() / self.width }
     pub fn pixels(&self) -> &[ArgbU8] { &self.pixels }
+
+    pub fn from_tiny_skia_flip_rows(value: tiny_skia::Pixmap) -> Self {
+        let width = value.width().try_into().unwrap();
+        let skia_pixels = value.pixels();
+        let mut pixels = Vec::with_capacity(skia_pixels.len());
+        for row in skia_pixels.chunks(width).rev() {
+            for skia_pixel in row {
+                let red = skia_pixel.red();
+                let green = skia_pixel.green();
+                let blue = skia_pixel.blue();
+                let alpha = skia_pixel.alpha();
+                let pixel = ArgbU8::from_u8(red, green, blue, alpha);
+                pixels.push(pixel);
+            }
+        }
+        Self {
+            width,
+            pixels,
+        }
+    }
 }
 impl From<tiny_skia::Pixmap> for Pixmap {
     fn from(value: tiny_skia::Pixmap) -> Self {
