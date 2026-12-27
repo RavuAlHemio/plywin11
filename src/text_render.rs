@@ -140,11 +140,10 @@ pub fn render_win11_throbber_frames(point_size: f32) -> Vec<crate::graphics_math
     render_throbber_frames(point_size, WIN11_THROBBER_FIRST, WIN11_THROBBER_LAST)
 }
 
-/*
-pub fn render_bsod_header(point_size: f32) -> Vec<crate::graphics_math::Pixmap> {
-
+pub fn render_bsod_header(point_size: f32, progress: usize) -> Vec<crate::graphics_math::Pixmap> {
+    let progress_line = format_bsod_progress!(progress);
+    render_strings(point_size, &[BSOD_FIRST_LINE, BSOD_SECOND_LINE, progress_line.as_str()])
 }
- */
 
 struct Outliner<'a> {
     builder: &'a mut PathBuilder,

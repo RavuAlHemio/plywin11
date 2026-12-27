@@ -29,8 +29,7 @@ const THROBBER_SIZE_POINTS: f32 = 22.0;
 
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 enum PluginState {
-    #[default] Idle,
-    Booting,
+    #[default] Booting,
     Password,
 }
 
@@ -52,7 +51,7 @@ impl PlymouthPlugin {
             full_redraw: false,
             throbber_pixmaps: None,
             throbber_pixmap_index: 0,
-            state: PluginState::Idle,
+            state: PluginState::Booting,
             password_dots: 0,
         }
     }
@@ -126,6 +125,7 @@ impl PlymouthPlugin {
     }
 
     pub fn display_normal(&mut self) {
+        trace!("normal display");
         self.state = PluginState::Booting;
         self.password_dots = 0;
 
@@ -134,6 +134,7 @@ impl PlymouthPlugin {
     }
 
     pub fn display_password(&mut self, prompt: &str, bullets: c_int) {
+        trace!("password display");
         self.state = PluginState::Password;
         self.password_dots = bullets.max(0).try_into().unwrap();
 
@@ -191,9 +192,6 @@ impl PlymouthPlugin {
 
         // continue depending on state
         match self.state {
-            PluginState::Idle => {
-                // nothing else to draw here
-            },
             PluginState::Booting => self.draw_booting(pixel_buffer, display, whole_area),
             PluginState::Password => self.draw_password(pixel_buffer, display, whole_area),
         }
@@ -266,69 +264,19 @@ impl PlymouthPlugin {
     fn draw_password(&mut self, mut pixel_buffer: PixelBuffer, display: PixelDisplay, whole_area: Rectangle) {
         // fake a bluescreen (on Win11, it's black)
 
-        // TODO
-
-        // 2. construct logo with gradient
-        let gradient = LinearGradient::new(
-            LOGO_WIDTH,
-            LOGO_HEIGHT,
-            OrderedFloat(80.0),
-            RgbaF64::from_u8(0x13, 0x92, 0xDE, 0xFF),
-            RgbaF64::from_u8(0x00, 0x77, 0xD3, 0xFF),
-        );
-        // place it
-        let logo_left = (u32::try_from(whole_area.width).unwrap() - LOGO_WIDTH) / 2;
-        let quarter_height = u32::try_from(whole_area.height / 4).unwrap();
-        let offset_from_quarter_top = (quarter_height - LOGO_HEIGHT) / 2;
-        let logo_top = 1 * quarter_height + offset_from_quarter_top;
-        for x in 0..LOGO_WIDTH {
-            for y in 0..LOGO_HEIGHT {
-                let value = gradient.pixel_value(x, y);
-                pixel_buffer.set_pixel_to_rgba_f64(
-                    usize::try_from(x + logo_left).unwrap(),
-                    usize::try_from(y + logo_top).unwrap(),
-                    value,
-                );
-            }
-        }
-
-        // 3. logo: add cross in the center
-        let vertical_bar_left = logo_left + (LOGO_WIDTH - LOGO_CROSS_THICKNESS_HORZ) / 2;
+        // 1. top messages
+        let top_messages = crate::text_render::render_bsod_header(8.0, self.password_dots);
+        /*
+        let topmost_x = (usize::try_from(whole_area.width).unwrap() - top_messages[0].width()) / 2;
+        pixel_buffer.draw_pixmap_at(topmost_x, 0, &top_messages[0]);
+        */
+        let one = NotNan::new(1.0).unwrap();
         pixel_buffer.fill_with_rgba_f64(
-            Rectangle {
-                x: vertical_bar_left.into(),
-                y: logo_top.into(),
-                width: LOGO_CROSS_THICKNESS_HORZ.into(),
-                height: LOGO_HEIGHT.into(),
-            },
-            RgbaF64::from_u8(0, 0, 0, 255),
-        );
-        let horizontal_bar_top = logo_top + (LOGO_HEIGHT - LOGO_CROSS_THICKNESS_VERT) / 2;
-        pixel_buffer.fill_with_rgba_f64(
-            Rectangle {
-                x: logo_left.into(),
-                y: horizontal_bar_top.into(),
-                width: LOGO_WIDTH.into(),
-                height: LOGO_CROSS_THICKNESS_VERT.into(),
-            },
-            RgbaF64::from_u8(0, 0, 0, 255),
+            Rectangle { x: 0, y: 0, width: 32, height: 32 },
+            RgbaF64 { red: one, green: one, blue: one, alpha: one },
         );
 
-        // 4. throbber
-        if self.throbber_pixmaps.is_none() {
-            self.throbber_pixmaps = Some(crate::text_render::render_win11_throbber_frames(THROBBER_SIZE_POINTS));
-        }
-        let throbber_pixmaps = self.throbber_pixmaps.as_ref().unwrap();
-        if throbber_pixmaps.len() > 0 {
-            if self.throbber_pixmap_index >= throbber_pixmaps.len() {
-                self.throbber_pixmap_index = 0;
-            }
-            let throbber_pixmap = &throbber_pixmaps[self.throbber_pixmap_index];
-            let x = (usize::try_from(whole_area.width).unwrap() - throbber_pixmap.width()) / 2;
-            let y = usize::try_from(3 * quarter_height).unwrap();
-            pixel_buffer.draw_pixmap_at(x, y, throbber_pixmap);
-            self.throbber_pixmap_index += 1;
-        }
+        // TODO: other lines
     }
 }
 
