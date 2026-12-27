@@ -112,7 +112,7 @@ impl LinearGradient {
         let angle_rad = angle_deg.to_radians();
         let angle_sin = OrderedFloat(angle_rad.sin());
         let angle_cos = OrderedFloat(angle_rad.cos());
-        let diagonal_length = OrderedFloat((f64::from(image_width) * f64::from(image_height)).sqrt());
+        let diagonal_length = OrderedFloat((f64::from(image_width).powi(2) + f64::from(image_height).powi(2)).sqrt());
 
         Self {
             image_width,
