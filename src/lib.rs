@@ -22,6 +22,8 @@ use crate::ply_c::{
 
 const LOGO_WIDTH: u32 = 113;
 const LOGO_HEIGHT: u32 = 113;
+const LOGO_CROSS_THICKNESS_HORZ: u32 = 3;
+const LOGO_CROSS_THICKNESS_VERT: u32 = 3;
 
 
 struct PlymouthPlugin {
@@ -196,9 +198,29 @@ impl PlymouthPlugin {
             }
         }
 
-        // TODO: cross in the center
+        // 3. logo: add cross in the center
+        let vertical_bar_left = logo_left + (LOGO_WIDTH - LOGO_CROSS_THICKNESS_HORZ) / 2;
+        pixel_buffer.fill_with_rgba_f64(
+            Rectangle {
+                x: vertical_bar_left.into(),
+                y: logo_top.into(),
+                width: LOGO_CROSS_THICKNESS_HORZ.into(),
+                height: LOGO_HEIGHT.into(),
+            },
+            RgbaF64::from_u8(0, 0, 0, 255),
+        );
+        let horizontal_bar_top = logo_top + (LOGO_HEIGHT - LOGO_CROSS_THICKNESS_VERT) / 2;
+        pixel_buffer.fill_with_rgba_f64(
+            Rectangle {
+                x: logo_left.into(),
+                y: horizontal_bar_top.into(),
+                width: LOGO_WIDTH.into(),
+                height: LOGO_CROSS_THICKNESS_VERT.into(),
+            },
+            RgbaF64::from_u8(0, 0, 0, 255),
+        );
 
-        // 3. throbber
+        // 4. throbber
         let throbber_pixmaps = crate::text_render::render_win11_throbber_frames(12.0);
         if throbber_pixmaps.len() > 0 {
             if self.throbber_pixmap_index > throbber_pixmaps.len() {
