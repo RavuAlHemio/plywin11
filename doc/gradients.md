@@ -24,7 +24,7 @@ Our question is the following:
 > * the opposite corner of the shape, with Cartesian coordinates
 >   <math><mo>(</mo><mi>w</mi><mo>,</mo><mi>h</mi><mo>)</mo></math>, where the color is to be
 >   <math><msub><mi>C</mi><mn>2</mn></msub></math>
-> * the angle of the gradient, <math><mn>&phi;</mn></math>
+> * the angle of the gradient, <math><mi>&phi;</mi></math>
 >
 >derive a function calculating the color of any pixel with Cartesian coordinates
 > <math><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>.
@@ -42,6 +42,119 @@ affects <math><mi>t</mi></math> and how much the same distance moved along the
 Trying some obvious examples with the most common trigonometric functions already hints at the
 solution:
 
-<math display="block"><mi>sin</mi><mo>(</mo><mn>0</mn><mo>°</mo><mo>)</mo></math>
+<table>
+<tr>
+<td>
+  <math>
+    <mtable>
+      <mtr>
+        <mtd><mi>sin</mi><mo>(</mo><mn>0</mn><mo>°</mo><mo>)</mo></mtd>
+        <mtd><mo>=</mo></mtd>
+        <mtd><mn>0</mn></mtd>
+      </mtr>
+      <mtr>
+        <mtd><mi>cos</mi><mo>(</mo><mn>0</mn><mo>°</mo><mo>)</mo></mtd>
+        <mtd><mo>=</mo></mtd>
+        <mtd><mn>1</mn></mtd>
+      </mtr>
+    </mtable>
+  </math>
 
-TODO
+  ![A horizontal gradient, left black, right white.](gradients-images/gradient-0deg.svg)
+</td>
+<td>
+  <math>
+    <mtable>
+      <mtr>
+        <mtd><mi>sin</mi><mo>(</mo><mn>90</mn><mo>°</mo><mo>)</mo></mtd>
+        <mtd><mo>=</mo></mtd>
+        <mtd><mn>1</mn></mtd>
+      </mtr>
+      <mtr>
+        <mtd><mi>cos</mi><mo>(</mo><mn>90</mn><mo>°</mo><mo>)</mo></mtd>
+        <mtd><mo>=</mo></mtd>
+        <mtd><mn>0</mn></mtd>
+      </mtr>
+    </mtable>
+  </math>
+
+  ![A vertical gradient, top black, bottom white.](gradients-images/gradient-90deg.svg)
+</td>
+<td>
+  <math>
+    <mtable>
+      <mtr>
+        <mtd><mi>sin</mi><mo>(</mo><mn>45</mn><mo>°</mo><mo>)</mo></mtd>
+        <mtd><mo>=</mo></mtd>
+        <mtd><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac></mtd>
+      </mtr>
+      <mtr>
+        <mtd><mi>cos</mi><mo>(</mo><mn>45</mn><mo>°</mo><mo>)</mo></mtd>
+        <mtd><mo>=</mo></mtd>
+        <mtd><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac></mtd>
+      </mtr>
+    </mtable>
+  </math>
+
+  ![A 45-degree diagonal gradient, top left black, bottom right white.](gradients-images/gradient-45deg.svg)
+</td>
+</table>
+
+We can see with the horizontal gradient that movement along the <math><mi>y</mi></math> axis has no
+effect on the color; similarly, movement along the <math><mi>x</mi></math> axis on the horizontal
+gradient has no effect. With the diagonal gradient, moving along either axis has the same effect.
+
+Thus, we can say that
+
+* <math><mi>cos</mi><mo>(</mo><mi>&phi;</mi><mo>)</mo></math> governs to what extent movement
+  along the <math><mi>x</mi></math> axis affects <math><mi>t</mi></math>
+* <math><mi>sin</mi><mo>(</mo><mi>&phi;</mi><mo>)</mo></math> governs to what extent movement
+  along the <math><mi>y</mi></math> axis affects <math><mi>t</mi></math>
+
+Thus, we arrive at the general formula
+
+<math display="block">
+  <mi>t</mi>
+  <mo>=</mo>
+  <mi>m</mi>
+  <mo>&#8901;</mo>
+  <mo>(</mo>
+  <mi>x</mi>
+  <mo>&#8901;</mo>
+  <mi>cos</mi>
+  <mo>(</mo>
+  <mi>&phi;</mi>
+  <mo>)</mo>
+  <mo>+</mo>
+  <mi>y</mi>
+  <mo>&#8901;</mo>
+  <mi>sin</mi>
+  <mo>(</mo>
+  <mi>&phi;</mi>
+  <mo>)</mo>
+  <mo>)</mo>
+</math>
+
+where <math><mi>m</mi></math> is a scaling coefficient.
+
+To find <math><mi>m</mi></math>, we can calculate the inverse of the diagonal of the shape's
+bounding box:
+
+<math display="block">
+  <mi>m</mi>
+  <mo>=</mo>
+  <mfrac>
+    <mn>1</mn>
+    <msqrt>
+      <msup>
+        <mi>w</mi>
+        <mn>2</mn>
+      </msup>
+      <mo>+</mo>
+      <msup>
+        <mi>h</mi>
+        <mn>2</mn>
+      </msup>
+    </msqrt>
+  </mfrac>
+</math>
