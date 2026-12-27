@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="613"
+   height="270"
+   viewBox="0 0 162.18958 71.43751"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="square-quadrants.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="0.64454784"
+     inkscape:cx="410.3652"
+     inkscape:cy="239.70292"
+     inkscape:window-width="1702"
+     inkscape:window-height="1014"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="layer1"
+     showguides="true" />
+  <defs
+     id="defs1">
+    <linearGradient
+       id="linearGradient2"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#92c5fe;stop-opacity:1;"
+         offset="0"
+         id="stop2" />
+      <stop
+         style="stop-color:#004580;stop-opacity:1;"
+         offset="1"
+         id="stop3" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient2"
+       id="linearGradient5"
+       x1="26.458334"
+       y1="26.458334"
+       x2="31.730145"
+       y2="56.356251"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient2"
+       id="linearGradient9"
+       gradientUnits="userSpaceOnUse"
+       x1="26.458334"
+       y1="26.458334"
+       x2="31.730145"
+       y2="56.356251"
+       gradientTransform="translate(79.375004)" />
+    <mask
+       maskUnits="userSpaceOnUse"
+       id="mask13">
+      <path
+         id="path13"
+         style="fill:#ffffff;stroke-width:0.999998;stroke-linecap:round;stroke-linejoin:round"
+         d="m 121.17917,41.874414 h 14.55207 v 14.552083 h -14.55207 z m -15.34584,0 h 14.55207 v 14.552083 h -14.55207 z m 15.34581,-15.416078 h 14.55207 v 14.552083 h -14.55207 z m -15.34583,-4e-6 h 14.55207 v 14.552085 h -14.55207 z" />
+    </mask>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:url(#linearGradient5);stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
+       id="rect1"
+       width="29.897917"
+       height="29.897917"
+       x="26.458334"
+       y="26.458334" />
+    <rect
+       style="fill:#000000;stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
+       id="rect5"
+       width="0.79374999"
+       height="32.543751"
+       x="41.010418"
+       y="25.135416" />
+    <rect
+       style="fill:#000000;stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
+       id="rect6"
+       width="0.86399335"
+       height="32.543751"
+       x="41.010418"
+       y="-57.679169"
+       transform="rotate(90)" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:center;letter-spacing:0px;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#000000;stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
+       x="41.404472"
+       y="17.395319"
+       id="text6"><tspan
+         sodipodi:role="line"
+         id="tspan6"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:1"
+         x="41.404472"
+         y="17.395319">add cross</tspan></text>
+    <rect
+       style="fill:url(#linearGradient9);stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
+       id="rect7"
+       width="29.897917"
+       height="29.897917"
+       x="105.83332"
+       y="26.458334"
+       mask="url(#mask13)" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;line-height:1.15;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;text-align:center;letter-spacing:0px;writing-mode:lr-tb;direction:ltr;text-anchor:middle;fill:#000000;stroke:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round"
+       x="120.77946"
+       y="17.395319"
+       id="text13"><tspan
+         sodipodi:role="line"
+         id="tspan13"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:1"
+         x="120.77946"
+         y="17.395319">mask</tspan></text>
+    <rect
+       style="fill:none;stroke:#ff0000;stroke-width:0.79375;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:1, 1;stroke-dashoffset:0"
+       id="rect13"
+       width="29.89793"
+       height="29.968164"
+       x="105.83331"
+       y="26.45833" />
+    <rect
+       style="fill:none;stroke:#800080;stroke-width:0.264583;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:1, 1;stroke-dashoffset:0"
+       id="rect14"
+       width="14.552059"
+       height="14.552083"
+       x="105.83331"
+       y="26.458332" />
+    <rect
+       style="fill:none;stroke:#800080;stroke-width:0.264583;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:1, 1;stroke-dashoffset:0"
+       id="rect15"
+       width="14.552059"
+       height="14.552083"
+       x="121.17915"
+       y="26.458336" />
+    <rect
+       style="fill:none;stroke:#800080;stroke-width:0.264583;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:1, 1;stroke-dashoffset:0"
+       id="rect16"
+       width="14.552059"
+       height="14.552083"
+       x="105.83333"
+       y="41.874413" />
+    <rect
+       style="fill:none;stroke:#800080;stroke-width:0.264583;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:1, 1;stroke-dashoffset:0"
+       id="rect17"
+       width="14.552059"
+       height="14.552083"
+       x="121.17918"
+       y="41.874413" />
+  </g>
+</svg>
