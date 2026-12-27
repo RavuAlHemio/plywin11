@@ -16,7 +16,9 @@ logo position:
         center logo in the center of second bar from top
 
 throbber position:
-    x: center on screen:
+    x: center on screen
     y:
         divide screen into 4 horizontal bars
         place throbber at the top of bottom-most bar
+
+throbber size: 32px

@@ -24,22 +24,22 @@ const LOGO_WIDTH: u32 = 113;
 const LOGO_HEIGHT: u32 = 113;
 const LOGO_CROSS_THICKNESS_HORZ: u32 = 3;
 const LOGO_CROSS_THICKNESS_VERT: u32 = 3;
-
+const THROBBER_SIZE_POINTS: f32 = 22.0;
 
 struct PlymouthPlugin {
     event_loop: Option<EventLoop>,
-    boot_progress: usize,
     displays: Vec<PixelDisplay>,
     full_redraw: bool,
+    throbber_pixmaps: Option<Vec<Pixmap>>,
     throbber_pixmap_index: usize,
 }
 impl PlymouthPlugin {
     pub fn new() -> Self {
         Self {
             event_loop: None,
-            boot_progress: 0,
             displays: Vec::with_capacity(2),
             full_redraw: false,
+            throbber_pixmaps: None,
             throbber_pixmap_index: 0,
         }
     }
@@ -95,12 +95,8 @@ impl PlymouthPlugin {
     }
 
     pub fn on_boot_progress(&mut self, duration: f64, fraction_done: f64) {
-        //trace!("boot progress");
-        self.boot_progress += 1;
-        if self.boot_progress >= 1024 {
-            self.boot_progress = 0;
-            trace!("boot progress reached another 1024 steps");
-        }
+        self.full_redraw = true;
+        self.process_pending_redraws();
     }
 
     pub fn on_root_mounted(&mut self) {
@@ -221,13 +217,18 @@ impl PlymouthPlugin {
         );
 
         // 4. throbber
-        let throbber_pixmaps = crate::text_render::render_win11_throbber_frames(12.0);
+        if self.throbber_pixmaps.is_none() {
+            self.throbber_pixmaps = Some(crate::text_render::render_win11_throbber_frames(THROBBER_SIZE_POINTS));
+        }
+        let throbber_pixmaps = self.throbber_pixmaps.as_ref().unwrap();
         if throbber_pixmaps.len() > 0 {
-            if self.throbber_pixmap_index > throbber_pixmaps.len() {
+            if self.throbber_pixmap_index >= throbber_pixmaps.len() {
                 self.throbber_pixmap_index = 0;
             }
             let throbber_pixmap = &throbber_pixmaps[self.throbber_pixmap_index];
-            pixel_buffer.draw_pixmap_at(64, 64, throbber_pixmap);
+            let x = (usize::try_from(whole_area.width).unwrap() - throbber_pixmap.width()) / 2;
+            let y = usize::try_from(3 * quarter_height).unwrap();
+            pixel_buffer.draw_pixmap_at(x, y, throbber_pixmap);
             self.throbber_pixmap_index += 1;
         }
     }
