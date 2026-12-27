@@ -7,8 +7,10 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
+harfrust = "0.16.2"
 libc = "0.2.192"
 ordered-float = "5.5.1"
+tiny-skia = "0.12.0"
 
 [build-dependencies]
 bindgen = "0.73.2"

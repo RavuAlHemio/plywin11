@@ -6,3 +6,5 @@ pkg/
 # Arch packages
 *.pkg.tar
 *.pkg.tar.*
+
+data/segoe_slboot.ttf

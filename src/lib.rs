@@ -1,6 +1,7 @@
 mod c_interface;
 mod graphics_math;
 mod ply_c;
+mod text_render;
 mod tracy;
 
 
@@ -9,7 +10,7 @@ use std::ptr::null_mut;
 
 use ordered_float::{NotNan, OrderedFloat};
 
-use crate::graphics_math::{LinearGradient, RgbaF64, f64_01_to_u8};
+use crate::graphics_math::{LinearGradient, Pixmap, RgbaF64, f64_01_to_u8};
 use crate::ply_c::{
     ply_boot_splash_mode_t, ply_buffer_t, ply_event_loop_t, ply_event_loop_watch_for_exit,
     ply_pixel_buffer_fill_with_color, ply_pixel_buffer_get_argb32_data, ply_pixel_buffer_get_height,
@@ -28,6 +29,7 @@ struct PlymouthPlugin {
     boot_progress: usize,
     displays: Vec<PixelDisplay>,
     full_redraw: bool,
+    throbber_pixmap_index: usize,
 }
 impl PlymouthPlugin {
     pub fn new() -> Self {
@@ -36,6 +38,7 @@ impl PlymouthPlugin {
             boot_progress: 0,
             displays: Vec::with_capacity(2),
             full_redraw: false,
+            throbber_pixmap_index: 0,
         }
     }
 
@@ -177,8 +180,11 @@ impl PlymouthPlugin {
             RgbaF64::from_u8(0x13, 0x92, 0xDE, 0xFF),
             RgbaF64::from_u8(0x00, 0x77, 0xD3, 0xFF),
         );
+        // place it
         let logo_left = (u32::try_from(whole_area.width).unwrap() - LOGO_WIDTH) / 2;
-        let logo_top = (u32::try_from(whole_area.height).unwrap() - LOGO_HEIGHT) / 2;
+        let quarter_height = u32::try_from(whole_area.height / 4).unwrap();
+        let offset_from_quarter_top = (quarter_height - LOGO_HEIGHT) / 2;
+        let logo_top = 1 * quarter_height + offset_from_quarter_top;
         for x in 0..LOGO_WIDTH {
             for y in 0..LOGO_HEIGHT {
                 let value = gradient.pixel_value(x, y);
@@ -191,6 +197,17 @@ impl PlymouthPlugin {
         }
 
         // TODO: cross in the center
+
+        // 3. throbber
+        let throbber_pixmaps = crate::text_render::render_win11_throbber_frames(12.0);
+        if throbber_pixmaps.len() > 0 {
+            if self.throbber_pixmap_index > throbber_pixmaps.len() {
+                self.throbber_pixmap_index = 0;
+            }
+            let throbber_pixmap = &throbber_pixmaps[self.throbber_pixmap_index];
+            pixel_buffer.draw_pixmap_at(64, 64, throbber_pixmap);
+            self.throbber_pixmap_index += 1;
+        }
     }
 }
 
@@ -299,6 +316,46 @@ impl PixelBuffer {
                 color.blue.into_inner(),
                 color.alpha.into_inner(),
             )
+        }
+    }
+
+    pub fn draw_pixmap_at(
+        &mut self,
+        x: usize,
+        y: usize,
+        pixmap: &Pixmap,
+    ) {
+        let my_width: usize = unsafe {
+            ply_pixel_buffer_get_width(self.as_ptr())
+        }
+            .try_into().unwrap();
+        let my_height: usize = unsafe {
+            ply_pixel_buffer_get_height(self.as_ptr())
+        }
+            .try_into().unwrap();
+
+        let pixel_ptr = unsafe {
+            ply_pixel_buffer_get_argb32_data(self.as_ptr())
+        };
+        let pixel_slice = unsafe {
+            std::slice::from_raw_parts_mut(
+                pixel_ptr,
+                my_width * my_height,
+            )
+        };
+
+        for (pixel_index, pixel) in pixmap.pixels().into_iter().enumerate() {
+            let src_y = pixel_index / pixmap.width();
+            let src_x = pixel_index % pixmap.width();
+            let dst_y = y + src_y;
+            let dst_x = x + src_x;
+            if dst_x >= my_width {
+                continue;
+            }
+            if dst_y >= my_height {
+                continue;
+            }
+            pixel_slice[dst_y * my_width + dst_x] = pixel.as_argb_u32();
         }
     }
 }

@@ -18,6 +18,73 @@ impl RgbaF64 {
         }
     }
 }
+impl From<ArgbU8> for RgbaF64 {
+    fn from(value: ArgbU8) -> Self {
+        let alpha = ((value.argb >> 24) & 0xFF) as u8;
+        let red = ((value.argb >> 16) & 0xFF) as u8;
+        let green = ((value.argb >>  8) & 0xFF) as u8;
+        let blue = ((value.argb >>  0) & 0xFF) as u8;
+        Self::from_u8(red, green, blue, alpha)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub(crate) struct ArgbU8 {
+    pub argb: u32,
+}
+impl ArgbU8 {
+    pub const fn from_u8(red: u8, green: u8, blue: u8, alpha: u8) -> Self {
+        let argb =
+            ((alpha as u32) << 24)
+            | ((red as u32) << 16)
+            | ((green as u32) <<  8)
+            | ((blue as u32) <<  0)
+        ;
+        Self {
+            argb,
+        }
+    }
+
+    pub const fn as_argb_u32(&self) -> u32 { self.argb }
+}
+impl From<RgbaF64> for ArgbU8 {
+    fn from(value: RgbaF64) -> Self {
+        let red = f64_01_to_u8(value.red.into_inner());
+        let green = f64_01_to_u8(value.green.into_inner());
+        let blue = f64_01_to_u8(value.blue.into_inner());
+        let alpha = f64_01_to_u8(value.alpha.into_inner());
+        Self::from_u8(red, green, blue, alpha)
+    }
+}
+
+pub(crate) struct Pixmap {
+    width: usize,
+    pixels: Vec<ArgbU8>,
+}
+impl Pixmap {
+    pub fn width(&self) -> usize { self.width }
+    pub fn height(&self) -> usize { self.pixels.len() / self.width }
+    pub fn pixels(&self) -> &[ArgbU8] { &self.pixels }
+}
+impl From<tiny_skia::Pixmap> for Pixmap {
+    fn from(value: tiny_skia::Pixmap) -> Self {
+        let width = value.width().try_into().unwrap();
+        let skia_pixels = value.pixels();
+        let mut pixels = Vec::with_capacity(skia_pixels.len());
+        for skia_pixel in skia_pixels {
+            let red = skia_pixel.red();
+            let green = skia_pixel.green();
+            let blue = skia_pixel.blue();
+            let alpha = skia_pixel.alpha();
+            let pixel = ArgbU8::from_u8(red, green, blue, alpha);
+            pixels.push(pixel);
+        }
+        Self {
+            width,
+            pixels,
+        }
+    }
+}
 
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]

@@ -8,3 +8,15 @@ boot screen default size: 1280x800
 dimensions:
     whole logo width and height: 113
     single square spacing horz and vert: 3
+
+logo position:
+    x: center on screen
+    y:
+        divide screen into 4 horizontal bars
+        center logo in the center of second bar from top
+
+throbber position:
+    x: center on screen:
+    y:
+        divide screen into 4 horizontal bars
+        place throbber at the top of bottom-most bar
