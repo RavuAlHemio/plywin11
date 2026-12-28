@@ -149,6 +149,18 @@ pub fn render_bsod_header(point_size: f32, progress: usize) -> Vec<crate::graphi
     render_strings(point_size, &[BSOD_FIRST_LINE, BSOD_SECOND_LINE, progress_line.as_str()])
 }
 
+pub fn render_bsod_footer_for_password(point_size: f32, device: Option<&str>) -> Vec<crate::graphics_math::Pixmap> {
+    macro_rules! format_what_failed_disk {
+        ($disk:expr) => {format!("What failed: {}", $disk)};
+    }
+    if let Some(dev) = device {
+        let what_failed_line = format_what_failed_disk!(dev);
+        render_strings(point_size, &[STOP_CODE_LINE_PASSWORD, what_failed_line.as_str()])
+    } else {
+        render_strings(point_size, &[STOP_CODE_LINE_PASSWORD])
+    }
+}
+
 struct Outliner<'a> {
     builder: &'a mut PathBuilder,
     x_scale: f32,

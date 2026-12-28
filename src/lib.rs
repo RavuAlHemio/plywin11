@@ -41,6 +41,7 @@ struct PlymouthPlugin {
     throbber_pixmaps: Option<Vec<Pixmap>>,
     throbber_pixmap_index: usize,
     state: PluginState,
+    password_prompt: Option<String>,
     password_dots: usize,
 }
 impl PlymouthPlugin {
@@ -52,6 +53,7 @@ impl PlymouthPlugin {
             throbber_pixmaps: None,
             throbber_pixmap_index: 0,
             state: PluginState::Booting,
+            password_prompt: None,
             password_dots: 0,
         }
     }
@@ -127,6 +129,7 @@ impl PlymouthPlugin {
     pub fn display_normal(&mut self) {
         trace!("normal display");
         self.state = PluginState::Booting;
+        self.password_prompt = None;
         self.password_dots = 0;
 
         self.full_redraw = true;
@@ -136,6 +139,7 @@ impl PlymouthPlugin {
     pub fn display_password(&mut self, prompt: &str, bullets: c_int) {
         trace!("password display");
         self.state = PluginState::Password;
+        self.password_prompt = if prompt.len() > 0 { Some(prompt.to_owned()) } else { None };
         self.password_dots = bullets.max(0).try_into().unwrap();
 
         self.full_redraw = true;
@@ -263,20 +267,48 @@ impl PlymouthPlugin {
 
     fn draw_password(&mut self, mut pixel_buffer: PixelBuffer, display: PixelDisplay, whole_area: Rectangle) {
         // fake a bluescreen (on Win11, it's black)
+        let whole_width = usize::try_from(whole_area.width).unwrap();
+        let height_by_five = usize::try_from(whole_area.height / 5).unwrap();
 
         // 1. top messages
-        let top_messages = crate::text_render::render_bsod_header(8.0, self.password_dots);
-        /*
-        let topmost_x = (usize::try_from(whole_area.width).unwrap() - top_messages[0].width()) / 2;
-        pixel_buffer.draw_pixmap_at(topmost_x, 0, &top_messages[0]);
-        */
-        let one = NotNan::new(1.0).unwrap();
-        pixel_buffer.fill_with_rgba_f64(
-            Rectangle { x: 0, y: 0, width: 32, height: 32 },
-            RgbaF64 { red: one, green: one, blue: one, alpha: one },
-        );
+        let top_messages = crate::text_render::render_bsod_header(28.0, self.password_dots);
+        let header_message_0 = &top_messages[0];
+        let header_message_1 = &top_messages[1];
+        let progress_message = &top_messages[2];
 
-        // TODO: other lines
+        let header_messages_height = header_message_0.height() + header_message_1.height();
+        // these messages are vertically centered in the 3/5 block
+        let header_0_y = if header_messages_height >= height_by_five {
+            // eff it, just place them at the top of the third 5-band
+            2 * height_by_five
+        } else {
+            2 * height_by_five + (height_by_five - header_messages_height) / 2
+        };
+        let header_0_x = (whole_width - header_message_0.width()) / 2;
+        pixel_buffer.draw_pixmap_at(header_0_x, header_0_y, header_message_0);
+
+        // header message 1 follows directly below
+        let header_1_y = header_0_y + header_message_0.height();
+        let header_1_x = (whole_width - header_message_1.width()) / 2;
+        pixel_buffer.draw_pixmap_at(header_1_x, header_1_y, header_message_1);
+
+        // progress message is at top of 4/5 block
+        let progress_y = 3 * height_by_five;
+        let progress_x = (whole_width - progress_message.width()) / 2;
+        pixel_buffer.draw_pixmap_at(progress_x, progress_y, progress_message);
+
+        // footer is at 9/10
+        let footer = crate::text_render::render_bsod_footer_for_password(
+            12.0,
+            self.password_prompt.as_ref().map(|s| s.as_str()),
+        );
+        let height_by_ten = height_by_five / 2;
+        let mut footer_y = 9 * height_by_ten;
+        for line in &footer {
+            let line_x = (whole_width - line.width()) / 2;
+            pixel_buffer.draw_pixmap_at(line_x, footer_y, line);
+            footer_y += line.height();
+        }
     }
 }
 
