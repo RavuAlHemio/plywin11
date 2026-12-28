@@ -507,7 +507,7 @@ unsafe extern "C" fn pixel_display_draw_handler(
     height: c_int,
     pixel_display_ptr: *mut ply_pixel_display_t,
 ) {
-    trace!("draw handler called");
+    //trace!("draw handler called");
     let plugin = PlymouthPlugin::from_user_data(user_data);
     let pixel_buffer = PixelBuffer::new(pixel_buffer_ptr);
     let pixel_display = PixelDisplay::new(pixel_display_ptr);
