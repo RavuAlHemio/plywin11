@@ -76,6 +76,10 @@ fn render_strings(point_size: f32, strs: &[&str]) -> Vec<crate::graphics_math::P
                 Ok(_) => {},
                 Err(e) => panic!("failed to draw glyph with ID {} in string {:?}: {}", info.glyph_id, s, e),
             };
+            if path_builder.is_empty() {
+                // probably a spacing glyph like U+0020, no cause for alarm
+                continue;
+            }
             let Some(path) = path_builder.finish()
                 else { panic!("finalized path for glyph with ID {} in string {:?} is invalid", info.glyph_id, s) };
             paths.push(path);
