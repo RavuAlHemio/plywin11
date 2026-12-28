@@ -118,34 +118,38 @@ extern "C" fn display_normal(plugin_ptr: *mut ply_boot_splash_plugin_t) {
 
 extern "C" fn display_password(plugin_ptr: *mut ply_boot_splash_plugin_t, prompt_ptr: *const c_char, bullets: c_int) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
-    let prompt_cstr = unsafe { CStr::from_ptr(prompt_ptr) };
-    let prompt = std::str::from_utf8(prompt_cstr.to_bytes()).unwrap();
+    let prompt = str_from_ptr(prompt_ptr).unwrap_or("");
     plugin.display_password(prompt, bullets)
 }
 
 extern "C" fn display_question(plugin_ptr: *mut ply_boot_splash_plugin_t, prompt_ptr: *const c_char, entry_text_ptr: *const c_char) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
-    let prompt_cstr = unsafe { CStr::from_ptr(prompt_ptr) };
-    let prompt = std::str::from_utf8(prompt_cstr.to_bytes()).unwrap();
-    let entry_text_cstr = unsafe { CStr::from_ptr(entry_text_ptr) };
-    let entry_text = std::str::from_utf8(entry_text_cstr.to_bytes()).unwrap();
+    let prompt = str_from_ptr(prompt_ptr).unwrap_or("");
+    let entry_text = str_from_ptr(entry_text_ptr).unwrap_or("");
     plugin.display_question(prompt, entry_text)
 }
 
 extern "C" fn display_message(plugin_ptr: *mut ply_boot_splash_plugin_t, message_ptr: *const c_char) {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
-    let message_cstr = unsafe { CStr::from_ptr(message_ptr) };
-    let message = std::str::from_utf8(message_cstr.to_bytes()).unwrap();
+    let message = str_from_ptr(message_ptr).unwrap_or("");
     plugin.display_message(message)
 }
 
 extern "C" fn validate_input(plugin_ptr: *mut ply_boot_splash_plugin_t, entry_text_ptr: *const c_char, add_text_ptr: *const c_char) -> bool {
     let plugin = unsafe { &mut *(plugin_ptr as *mut PlymouthPlugin) };
-    let entry_text_cstr = unsafe { CStr::from_ptr(entry_text_ptr) };
-    let entry_text = std::str::from_utf8(entry_text_cstr.to_bytes()).unwrap();
-    let add_text_cstr = unsafe { CStr::from_ptr(add_text_ptr) };
-    let add_text = std::str::from_utf8(add_text_cstr.to_bytes()).unwrap();
+    let entry_text = str_from_ptr(entry_text_ptr).unwrap_or("");
+    let add_text = str_from_ptr(add_text_ptr).unwrap_or("");
     plugin.validate_input(entry_text, add_text)
+}
+
+
+fn str_from_ptr(ptr: *const c_char) -> Option<&'static str> {
+    if ptr.is_null() {
+        None
+    } else {
+        let cstr = unsafe { CStr::from_ptr(ptr) };
+        Some(std::str::from_utf8(cstr.to_bytes()).unwrap())
+    }
 }
 
 
