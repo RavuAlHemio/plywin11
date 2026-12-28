@@ -25,3 +25,13 @@ Supported modes:
 7. Ensure you have `splash` as one of your kernel command line arguments.
 
 8. Reboot.
+
+## Screenshots
+
+Regular boot, inspired by the Windows 11 boot screen:
+
+![](doc/screenshots/booting.png)
+
+Disk password prompt (percentage increases/decreases with each character typed), inspired by the Windows 11 BSoD:
+
+![](doc/screenshots/diskpw.png)
